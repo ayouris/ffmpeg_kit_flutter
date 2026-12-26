@@ -17,7 +17,7 @@
  * along with FFmpegKit.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import 'package:ffmpeg_kit_flutter_platform_interface/ffmpeg_kit_flutter_platform_interface.dart';
+import 'package:ffmpeg_kit_flutter_new_platform_interface/ffmpeg_kit_flutter_new_platform_interface.dart';
 import 'package:flutter/services.dart';
 
 import 'abstract_session.dart';
@@ -32,17 +32,23 @@ import 'statistics_callback.dart';
 /// An FFmpeg session.
 class FFmpegSession extends AbstractSession {
   /// Creates a new FFmpeg session with [argumentsArray].
-  static Future<FFmpegSession> create(List<String> argumentsArray,
-      [FFmpegSessionCompleteCallback? completeCallback = null,
-      LogCallback? logCallback = null,
-      StatisticsCallback? statisticsCallback = null,
-      LogRedirectionStrategy? logRedirectionStrategy = null]) async {
+  static Future<FFmpegSession> create(
+    List<String> argumentsArray, [
+    FFmpegSessionCompleteCallback? completeCallback = null,
+    LogCallback? logCallback = null,
+    StatisticsCallback? statisticsCallback = null,
+    LogRedirectionStrategy? logRedirectionStrategy = null,
+  ]) async {
     final session = await AbstractSession.createFFmpegSession(
-        argumentsArray, logRedirectionStrategy);
+      argumentsArray,
+      logRedirectionStrategy,
+    );
     final sessionId = session.getSessionId();
 
     FFmpegKitFactory.setFFmpegSessionCompleteCallback(
-        sessionId, completeCallback);
+      sessionId,
+      completeCallback,
+    );
     FFmpegKitFactory.setLogCallback(sessionId, logCallback);
     FFmpegKitFactory.setStatisticsCallback(sessionId, statisticsCallback);
 
@@ -63,19 +69,22 @@ class FFmpegSession extends AbstractSession {
   Future<List<Statistics>> getAllStatistics([int? waitTimeout]) async {
     try {
       await FFmpegKitConfig.init();
-      return FFmpegKitPlatform.instance
+      return await FFmpegKitPlatform.instance
           .ffmpegSessionGetAllStatistics(this.getSessionId(), waitTimeout)
           .then((allStatistics) {
-        if (allStatistics == null) {
-          return List.empty();
-        } else {
-          return allStatistics
-              .map((dynamic statisticsObject) =>
-                  FFmpegKitFactory.mapToStatistics(
-                      statisticsObject as Map<dynamic, dynamic>))
-              .toList();
-        }
-      });
+            if (allStatistics == null) {
+              return List.empty();
+            } else {
+              return allStatistics
+                  .map(
+                    (dynamic statisticsObject) =>
+                        FFmpegKitFactory.mapToStatistics(
+                          statisticsObject as Map<dynamic, dynamic>,
+                        ),
+                  )
+                  .toList();
+            }
+          });
     } on PlatformException catch (e, stack) {
       print("Plugin getAllStatistics error: ${e.message}");
       return Future.error("getAllStatistics failed.", stack);
@@ -88,19 +97,22 @@ class FFmpegSession extends AbstractSession {
   Future<List<Statistics>> getStatistics() async {
     try {
       await FFmpegKitConfig.init();
-      return FFmpegKitPlatform.instance
+      return await FFmpegKitPlatform.instance
           .ffmpegSessionGetStatistics(this.getSessionId())
           .then((statistics) {
-        if (statistics == null) {
-          return List.empty();
-        } else {
-          return statistics
-              .map((dynamic statisticsObject) =>
-                  FFmpegKitFactory.mapToStatistics(
-                      statisticsObject as Map<dynamic, dynamic>))
-              .toList();
-        }
-      });
+            if (statistics == null) {
+              return List.empty();
+            } else {
+              return statistics
+                  .map(
+                    (dynamic statisticsObject) =>
+                        FFmpegKitFactory.mapToStatistics(
+                          statisticsObject as Map<dynamic, dynamic>,
+                        ),
+                  )
+                  .toList();
+            }
+          });
     } on PlatformException catch (e, stack) {
       print("Plugin getStatistics error: ${e.message}");
       return Future.error("getStatistics failed.", stack);
@@ -110,7 +122,7 @@ class FFmpegSession extends AbstractSession {
   /// Returns the last received statistics entry.
   Future<Statistics?> getLastReceivedStatistics() async =>
       this.getStatistics().then((statistics) {
-        if (statistics.length > 0) {
+        if (statistics.isNotEmpty) {
           return statistics[statistics.length - 1];
         } else {
           return null;

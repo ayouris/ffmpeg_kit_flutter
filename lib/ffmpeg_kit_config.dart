@@ -17,14 +17,13 @@
  * along with FFmpegKit.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import 'package:ffmpeg_kit_flutter_platform_interface/ffmpeg_kit_flutter_platform_interface.dart';
+import 'package:ffmpeg_kit_flutter_new_platform_interface/ffmpeg_kit_flutter_new_platform_interface.dart';
 import 'package:flutter/services.dart';
 
 import 'ffmpeg_session.dart';
 import 'ffmpeg_session_complete_callback.dart';
 import 'ffprobe_session.dart';
 import 'ffprobe_session_complete_callback.dart';
-import 'level.dart';
 import 'log_callback.dart';
 import 'log_redirection_strategy.dart';
 import 'media_information_session.dart';
@@ -43,8 +42,6 @@ class FFmpegKitConfig {
   static LogRedirectionStrategy _globalLogRedirectionStrategy =
       LogRedirectionStrategy.printLogsWhenNoCallbacksDefined;
 
-  static int _activeLogLevel = Level.avLogTrace;
-
   /// Initializes the library asynchronously.
   static Future<void> init() async {
     await FFmpegKitInitializer.initialize();
@@ -62,7 +59,7 @@ class FFmpegKitConfig {
   static Future<void> enableRedirection() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigEnableRedirection();
+      return await _platform.ffmpegKitConfigEnableRedirection();
     } on PlatformException catch (e, stack) {
       print("Plugin enableRedirection error: ${e.message}");
       return Future.error("enableRedirection failed.", stack);
@@ -77,7 +74,7 @@ class FFmpegKitConfig {
   static Future<void> disableRedirection() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigDisableRedirection();
+      return await _platform.ffmpegKitConfigDisableRedirection();
     } on PlatformException catch (e, stack) {
       print("Plugin disableRedirection error: ${e.message}");
       return Future.error("disableRedirection failed.", stack);
@@ -88,7 +85,9 @@ class FFmpegKitConfig {
   static Future<void> setFontconfigConfigurationPath(String path) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigSetFontconfigConfigurationPath(path);
+      return await _platform.ffmpegKitConfigSetFontconfigConfigurationPath(
+        path,
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin setFontconfigConfigurationPath error: ${e.message}");
       return Future.error("setFontconfigConfigurationPath failed.", stack);
@@ -100,11 +99,13 @@ class FFmpegKitConfig {
   ///
   /// Note that you need to use a package with "fontconfig" inside to be able
   /// to use fonts in "FFmpeg".
-  static Future<void> setFontDirectory(String path,
-      [Map<String, String>? mapping = null]) async {
+  static Future<void> setFontDirectory(
+    String path, [
+    Map<String, String>? mapping = null,
+  ]) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigSetFontDirectory(path, mapping);
+      return await _platform.ffmpegKitConfigSetFontDirectory(path, mapping);
     } on PlatformException catch (e, stack) {
       print("Plugin setFontDirectory error: ${e.message}");
       return Future.error("setFontDirectory failed.", stack);
@@ -116,12 +117,16 @@ class FFmpegKitConfig {
   ///
   /// Note that you need to use a package with "fontconfig" inside to be able
   /// to use fonts in "FFmpeg".
-  static Future<void> setFontDirectoryList(List<String> fontDirectoryList,
-      [Map<String, String>? mapping = null]) async {
+  static Future<void> setFontDirectoryList(
+    List<String> fontDirectoryList, [
+    Map<String, String>? mapping = null,
+  ]) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigSetFontDirectoryList(
-          fontDirectoryList, mapping);
+      return await _platform.ffmpegKitConfigSetFontDirectoryList(
+        fontDirectoryList,
+        mapping,
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin setFontDirectoryList error: ${e.message}");
       return Future.error("setFontDirectoryList failed.", stack);
@@ -134,7 +139,7 @@ class FFmpegKitConfig {
   static Future<String?> registerNewFFmpegPipe() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigRegisterNewFFmpegPipe();
+      return await _platform.ffmpegKitConfigRegisterNewFFmpegPipe();
     } on PlatformException catch (e, stack) {
       print("Plugin registerNewFFmpegPipe error: ${e.message}");
       return Future.error("registerNewFFmpegPipe failed.", stack);
@@ -145,7 +150,7 @@ class FFmpegKitConfig {
   static Future<void> closeFFmpegPipe(String ffmpegPipePath) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigCloseFFmpegPipe(ffmpegPipePath);
+      return await _platform.ffmpegKitConfigCloseFFmpegPipe(ffmpegPipePath);
     } on PlatformException catch (e, stack) {
       print("Plugin closeFFmpegPipe error: ${e.message}");
       return Future.error("closeFFmpegPipe failed.", stack);
@@ -156,7 +161,7 @@ class FFmpegKitConfig {
   static Future<String?> getFFmpegVersion() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigGetFFmpegVersion();
+      return await _platform.ffmpegKitConfigGetFFmpegVersion();
     } on PlatformException catch (e, stack) {
       print("Plugin getFFmpegVersion error: ${e.message}");
       return Future.error("getFFmpegVersion failed.", stack);
@@ -170,7 +175,7 @@ class FFmpegKitConfig {
   static Future<bool> isLTSBuild() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigIsLTSBuild().then((value) {
+      return await _platform.ffmpegKitConfigIsLTSBuild().then((value) {
         if (value == null) {
           return false;
         } else {
@@ -187,7 +192,7 @@ class FFmpegKitConfig {
   static Future<String?> getBuildDate() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigGetBuildDate();
+      return await _platform.ffmpegKitConfigGetBuildDate();
     } on PlatformException catch (e, stack) {
       print("Plugin getBuildDate error: ${e.message}");
       return Future.error("getBuildDate failed.", stack);
@@ -198,7 +203,7 @@ class FFmpegKitConfig {
   static Future<void> setEnvironmentVariable(String name, String value) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigSetEnvironmentVariable(name, value);
+      return await _platform.ffmpegKitConfigSetEnvironmentVariable(name, value);
     } on PlatformException catch (e, stack) {
       print("Plugin setEnvironmentVariable error: ${e.message}");
       return Future.error("setEnvironmentVariable failed.", stack);
@@ -210,7 +215,7 @@ class FFmpegKitConfig {
   static Future<void> ignoreSignal(Signal signal) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigIgnoreSignal(signal.index);
+      return await _platform.ffmpegKitConfigIgnoreSignal(signal.index);
     } on PlatformException catch (e, stack) {
       print("Plugin ignoreSignal error: ${e.message}");
       return Future.error("ignoreSignal failed.", stack);
@@ -221,8 +226,9 @@ class FFmpegKitConfig {
   static Future<void> ffmpegExecute(FFmpegSession ffmpegSession) async {
     try {
       await init();
-      return _platform
-          .ffmpegKitConfigFFmpegExecute(ffmpegSession.getSessionId());
+      return await _platform.ffmpegKitConfigFFmpegExecute(
+        ffmpegSession.getSessionId(),
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin ffmpegExecute error: ${e.message}");
       return Future.error("ffmpegExecute failed.", stack);
@@ -233,8 +239,9 @@ class FFmpegKitConfig {
   static Future<void> ffprobeExecute(FFprobeSession ffprobeSession) async {
     try {
       await init();
-      return _platform
-          .ffmpegKitConfigFFprobeExecute(ffprobeSession.getSessionId());
+      return await _platform.ffmpegKitConfigFFprobeExecute(
+        ffprobeSession.getSessionId(),
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin ffprobeExecute error: ${e.message}");
       return Future.error("ffprobeExecute failed.", stack);
@@ -243,12 +250,15 @@ class FFmpegKitConfig {
 
   /// Synchronously executes the media information session provided.
   static Future<void> getMediaInformationExecute(
-      MediaInformationSession mediaInformationSession,
-      [int? waitTimeout = null]) async {
+    MediaInformationSession mediaInformationSession, [
+    int? waitTimeout = null,
+  ]) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigGetMediaInformationExecute(
-          mediaInformationSession.getSessionId(), waitTimeout);
+      return await _platform.ffmpegKitConfigGetMediaInformationExecute(
+        mediaInformationSession.getSessionId(),
+        waitTimeout,
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin getMediaInformationExecute error: ${e.message}");
       return Future.error("getMediaInformationExecute failed.", stack);
@@ -264,9 +274,12 @@ class FFmpegKitConfig {
   static Future<void> asyncFFmpegExecute(FFmpegSession ffmpegSession) async {
     try {
       await init();
-      return _platform
-          .ffmpegKitConfigAsyncFFmpegExecute(ffmpegSession.getSessionId());
+      FFmpegKitFactory.addActiveSession(ffmpegSession);
+      return await _platform.ffmpegKitConfigAsyncFFmpegExecute(
+        ffmpegSession.getSessionId(),
+      );
     } on PlatformException catch (e, stack) {
+      FFmpegKitFactory.removeActiveSession(ffmpegSession.getSessionId());
       print("Plugin asyncFFmpegExecute error: ${e.message}");
       return Future.error("asyncFFmpegExecute failed.", stack);
     }
@@ -281,9 +294,12 @@ class FFmpegKitConfig {
   static Future<void> asyncFFprobeExecute(FFprobeSession ffprobeSession) async {
     try {
       await init();
-      return _platform
-          .ffmpegKitConfigAsyncFFprobeExecute(ffprobeSession.getSessionId());
+      FFmpegKitFactory.addActiveSession(ffprobeSession);
+      return await _platform.ffmpegKitConfigAsyncFFprobeExecute(
+        ffprobeSession.getSessionId(),
+      );
     } on PlatformException catch (e, stack) {
+      FFmpegKitFactory.removeActiveSession(ffprobeSession.getSessionId());
       print("Plugin asyncFFprobeExecute error: ${e.message}");
       return Future.error("asyncFFprobeExecute failed.", stack);
     }
@@ -297,13 +313,20 @@ class FFmpegKitConfig {
   /// [MediaInformationSessionCompleteCallback] if you want to be notified about
   /// the result.
   static Future<void> asyncGetMediaInformationExecute(
-      MediaInformationSession mediaInformationSession,
-      [int? waitTimeout = null]) async {
+    MediaInformationSession mediaInformationSession, [
+    int? waitTimeout = null,
+  ]) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigAsyncGetMediaInformationExecute(
-          mediaInformationSession.getSessionId(), waitTimeout);
+      FFmpegKitFactory.addActiveSession(mediaInformationSession);
+      return await _platform.ffmpegKitConfigAsyncGetMediaInformationExecute(
+        mediaInformationSession.getSessionId(),
+        waitTimeout,
+      );
     } on PlatformException catch (e, stack) {
+      FFmpegKitFactory.removeActiveSession(
+        mediaInformationSession.getSessionId(),
+      );
       print("Plugin asyncGetMediaInformationExecute error: ${e.message}");
       return Future.error("asyncGetMediaInformationExecute failed.", stack);
     }
@@ -315,17 +338,20 @@ class FFmpegKitConfig {
   }
 
   /// Sets a global callback to redirect FFmpeg statistics.
-  static void enableStatisticsCallback(
-      [StatisticsCallback? statisticsCallback = null]) {
+  static void enableStatisticsCallback([
+    StatisticsCallback? statisticsCallback = null,
+  ]) {
     FFmpegKitFactory.setGlobalStatisticsCallback(statisticsCallback);
   }
 
   /// Sets a global FFmpegSessionCompleteCallback to receive execution results
   /// for FFmpeg sessions.
-  static void enableFFmpegSessionCompleteCallback(
-      [FFmpegSessionCompleteCallback? ffmpegSessionCompleteCallback = null]) {
+  static void enableFFmpegSessionCompleteCallback([
+    FFmpegSessionCompleteCallback? ffmpegSessionCompleteCallback = null,
+  ]) {
     FFmpegKitFactory.setGlobalFFmpegSessionCompleteCallback(
-        ffmpegSessionCompleteCallback);
+      ffmpegSessionCompleteCallback,
+    );
   }
 
   /// Returns the global FFmpegSessionCompleteCallback set.
@@ -334,10 +360,12 @@ class FFmpegKitConfig {
 
   /// Sets a global FFprobeSessionCompleteCallback to receive execution results
   /// for FFprobe sessions.
-  static void enableFFprobeSessionCompleteCallback(
-      [FFprobeSessionCompleteCallback? ffprobeSessionCompleteCallback = null]) {
+  static void enableFFprobeSessionCompleteCallback([
+    FFprobeSessionCompleteCallback? ffprobeSessionCompleteCallback = null,
+  ]) {
     FFmpegKitFactory.setGlobalFFprobeSessionCompleteCallback(
-        ffprobeSessionCompleteCallback);
+      ffprobeSessionCompleteCallback,
+    );
   }
 
   /// Returns the global FFprobeSessionCompleteCallback set.
@@ -346,27 +374,30 @@ class FFmpegKitConfig {
 
   /// Sets a global MediaInformationSessionCompleteCallback to receive
   /// execution results for MediaInformation sessions.
-  static void enableMediaInformationSessionCompleteCallback(
-      [MediaInformationSessionCompleteCallback?
-          mediaInformationSessionCompleteCallback = null]) {
+  static void enableMediaInformationSessionCompleteCallback([
+    MediaInformationSessionCompleteCallback?
+        mediaInformationSessionCompleteCallback =
+        null,
+  ]) {
     FFmpegKitFactory.setGlobalMediaInformationSessionCompleteCallback(
-        mediaInformationSessionCompleteCallback);
+      mediaInformationSessionCompleteCallback,
+    );
   }
 
   /// Returns the global MediaInformationSessionCompleteCallback set.
   static MediaInformationSessionCompleteCallback?
-      getMediaInformationSessionCompleteCallback() =>
-          FFmpegKitFactory.getGlobalMediaInformationSessionCompleteCallback();
+  getMediaInformationSessionCompleteCallback() =>
+      FFmpegKitFactory.getGlobalMediaInformationSessionCompleteCallback();
 
   /// Returns the current log level.
-  static int getLogLevel() => _activeLogLevel;
+  static int getLogLevel() => FFmpegKitFactory.getLogLevel();
 
   /// Sets the log level.
   static Future<void> setLogLevel(int logLevel) async {
-    _activeLogLevel = logLevel;
     try {
       await init();
-      return _platform.ffmpegKitConfigSetLogLevel(logLevel);
+      FFmpegKitFactory.setLogLevel(logLevel);
+      return await _platform.ffmpegKitConfigSetLogLevel(logLevel);
     } on PlatformException catch (e, stack) {
       print("Plugin setLogLevel error: ${e.message}");
       return Future.error("setLogLevel failed.", stack);
@@ -382,7 +413,7 @@ class FFmpegKitConfig {
   static Future<String?> getSafParameterForRead(String uriString) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigGetSafParameter(uriString, "r");
+      return await _platform.ffmpegKitConfigGetSafParameter(uriString, "r");
     } on PlatformException catch (e, stack) {
       print("Plugin getSafParameterForRead error: ${e.message}");
       return Future.error("getSafParameterForRead failed.", stack);
@@ -398,7 +429,7 @@ class FFmpegKitConfig {
   static Future<String?> getSafParameterForWrite(String uriString) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigGetSafParameter(uriString, "w");
+      return await _platform.ffmpegKitConfigGetSafParameter(uriString, "w");
     } on PlatformException catch (e, stack) {
       print("Plugin getSafParameterForWrite error: ${e.message}");
       return Future.error("getSafParameterForWrite failed.", stack);
@@ -412,10 +443,15 @@ class FFmpegKitConfig {
   /// platforms. It also requires API Level &ge; 19. On older API levels it
   /// returns an empty url.
   static Future<String?> getSafParameter(
-      String uriString, String openMode) async {
+    String uriString,
+    String openMode,
+  ) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigGetSafParameter(uriString, openMode);
+      return await _platform.ffmpegKitConfigGetSafParameter(
+        uriString,
+        openMode,
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin getSafParameter error: ${e.message}");
       return Future.error("getSafParameter failed.", stack);
@@ -426,7 +462,7 @@ class FFmpegKitConfig {
   static Future<int?> getSessionHistorySize() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigGetSessionHistorySize();
+      return await _platform.ffmpegKitConfigGetSessionHistorySize();
     } on PlatformException catch (e, stack) {
       print("Plugin getSessionHistorySize error: ${e.message}");
       return Future.error("getSessionHistorySize failed.", stack);
@@ -437,7 +473,9 @@ class FFmpegKitConfig {
   static Future<void> setSessionHistorySize(int sessionHistorySize) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigSetSessionHistorySize(sessionHistorySize);
+      return await _platform.ffmpegKitConfigSetSessionHistorySize(
+        sessionHistorySize,
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin setSessionHistorySize error: ${e.message}");
       return Future.error("setSessionHistorySize failed.", stack);
@@ -445,10 +483,12 @@ class FFmpegKitConfig {
   }
 
   /// Returns the session specified with "sessionId" from the session history.
+  /// On Android, iOS and macOS it also returns a session the history has
+  /// dropped, as long as the app keeps the object made when it was created.
   static Future<Session?> getSession(int sessionId) async {
     try {
       await init();
-      return _platform
+      return await _platform
           .ffmpegKitConfigGetSession(sessionId)
           .then(FFmpegKitFactory.mapToNullableSession);
     } on PlatformException catch (e, stack) {
@@ -461,9 +501,9 @@ class FFmpegKitConfig {
   static Future<Session?> getLastSession() async {
     try {
       await init();
-      return _platform
-          .ffmpegKitConfigGetLastSession()
-          .then(FFmpegKitFactory.mapToNullableSession);
+      return await _platform.ffmpegKitConfigGetLastSession().then(
+        FFmpegKitFactory.mapToNullableSession,
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin getLastSession error: ${e.message}");
       return Future.error("getLastSession failed.", stack);
@@ -474,9 +514,9 @@ class FFmpegKitConfig {
   static Future<Session?> getLastCompletedSession() async {
     try {
       await init();
-      return _platform
-          .ffmpegKitConfigGetLastCompletedSession()
-          .then(FFmpegKitFactory.mapToNullableSession);
+      return await _platform.ffmpegKitConfigGetLastCompletedSession().then(
+        FFmpegKitFactory.mapToNullableSession,
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin getLastCompletedSession error: ${e.message}");
       return Future.error("getLastCompletedSession failed.", stack);
@@ -487,13 +527,16 @@ class FFmpegKitConfig {
   static Future<List<Session>> getSessions() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigGetSessions().then((sessions) {
+      return await _platform.ffmpegKitConfigGetSessions().then((sessions) {
         if (sessions == null) {
           return List.empty();
         } else {
           return sessions
-              .map((dynamic sessionObject) => FFmpegKitFactory.mapToSession(
-                  sessionObject as Map<dynamic, dynamic>))
+              .map(
+                (dynamic sessionObject) => FFmpegKitFactory.mapToSession(
+                  sessionObject as Map<dynamic, dynamic>,
+                ),
+              )
               .toList();
         }
       });
@@ -508,7 +551,7 @@ class FFmpegKitConfig {
   static Future<void> clearSessions() async {
     try {
       await init();
-      return _platform.clearSessions();
+      return await _platform.clearSessions();
     } on PlatformException catch (e, stack) {
       print("Plugin clearSessions error: ${e.message}");
       return Future.error("clearSessions failed.", stack);
@@ -519,13 +562,16 @@ class FFmpegKitConfig {
   static Future<List<FFmpegSession>> getFFmpegSessions() async {
     try {
       await FFmpegKitConfig.init();
-      return _platform.ffmpegKitListSessions().then((sessions) {
+      return await _platform.ffmpegKitListSessions().then((sessions) {
         if (sessions == null) {
           return List.empty();
         } else {
           return sessions
-              .map((dynamic sessionObject) => FFmpegKitFactory.mapToSession(
-                  sessionObject as Map<dynamic, dynamic>))
+              .map(
+                (dynamic sessionObject) => FFmpegKitFactory.mapToSession(
+                  sessionObject as Map<dynamic, dynamic>,
+                ),
+              )
               .map((session) => session as FFmpegSession)
               .toList();
         }
@@ -540,13 +586,16 @@ class FFmpegKitConfig {
   static Future<List<FFprobeSession>> getFFprobeSessions() async {
     try {
       await FFmpegKitConfig.init();
-      return _platform.ffprobeKitListFFprobeSessions().then((sessions) {
+      return await _platform.ffprobeKitListFFprobeSessions().then((sessions) {
         if (sessions == null) {
           return List.empty();
         } else {
           return sessions
-              .map((dynamic sessionObject) => FFmpegKitFactory.mapToSession(
-                  sessionObject as Map<dynamic, dynamic>))
+              .map(
+                (dynamic sessionObject) => FFmpegKitFactory.mapToSession(
+                  sessionObject as Map<dynamic, dynamic>,
+                ),
+              )
               .map((session) => session as FFprobeSession)
               .toList();
         }
@@ -559,18 +608,21 @@ class FFmpegKitConfig {
 
   /// Returns all MediaInformation sessions in the session history.
   static Future<List<MediaInformationSession>>
-      getMediaInformationSessions() async {
+  getMediaInformationSessions() async {
     try {
       await FFmpegKitConfig.init();
-      return _platform
-          .ffprobeKitListMediaInformationSessions()
-          .then((sessions) {
+      return await _platform.ffprobeKitListMediaInformationSessions().then((
+        sessions,
+      ) {
         if (sessions == null) {
           return List.empty();
         } else {
           return sessions
-              .map((dynamic sessionObject) => FFmpegKitFactory.mapToSession(
-                  sessionObject as Map<dynamic, dynamic>))
+              .map(
+                (dynamic sessionObject) => FFmpegKitFactory.mapToSession(
+                  sessionObject as Map<dynamic, dynamic>,
+                ),
+              )
               .map((session) => session as MediaInformationSession)
               .toList();
         }
@@ -583,21 +635,25 @@ class FFmpegKitConfig {
 
   /// Returns sessions that have [sessionState].
   static Future<List<Session>> getSessionsByState(
-      SessionState sessionState) async {
+    SessionState sessionState,
+  ) async {
     try {
       await init();
-      return _platform
+      return await _platform
           .ffmpegKitConfigGetSessionsByState(sessionState.index)
           .then((sessions) {
-        if (sessions == null) {
-          return List.empty();
-        } else {
-          return sessions
-              .map((dynamic sessionObject) => FFmpegKitFactory.mapToSession(
-                  sessionObject as Map<dynamic, dynamic>))
-              .toList();
-        }
-      });
+            if (sessions == null) {
+              return List.empty();
+            } else {
+              return sessions
+                  .map(
+                    (dynamic sessionObject) => FFmpegKitFactory.mapToSession(
+                      sessionObject as Map<dynamic, dynamic>,
+                    ),
+                  )
+                  .toList();
+            }
+          });
     } on PlatformException catch (e, stack) {
       print("Plugin getSessionsByState error: ${e.message}");
       return Future.error("getSessionsByState failed.", stack);
@@ -610,7 +666,8 @@ class FFmpegKitConfig {
 
   /// Sets the log redirection strategy.
   static void setLogRedirectionStrategy(
-      LogRedirectionStrategy logRedirectionStrategy) {
+    LogRedirectionStrategy logRedirectionStrategy,
+  ) {
     _globalLogRedirectionStrategy = logRedirectionStrategy;
   }
 
@@ -619,7 +676,7 @@ class FFmpegKitConfig {
   static Future<int?> messagesInTransmit(int sessionId) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigMessagesInTransmit(sessionId);
+      return await _platform.ffmpegKitConfigMessagesInTransmit(sessionId);
     } on PlatformException catch (e, stack) {
       print("Plugin messagesInTransmit error: ${e.message}");
       return Future.error("messagesInTransmit failed.", stack);
@@ -637,7 +694,7 @@ class FFmpegKitConfig {
         return "FAILED";
       case SessionState.completed:
         return "COMPLETED";
-      }
+    }
   }
 
   /// Parses [command] into arguments. Uses space character to split the
@@ -719,7 +776,7 @@ class FFmpegKitConfig {
   static Future<void> enableLogs() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigEnableLogs();
+      return await _platform.ffmpegKitConfigEnableLogs();
     } on PlatformException catch (e, stack) {
       print("Plugin enableLogs error: ${e.message}");
       return Future.error("enableLogs failed.", stack);
@@ -730,7 +787,7 @@ class FFmpegKitConfig {
   static Future<void> disableLogs() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigDisableLogs();
+      return await _platform.ffmpegKitConfigDisableLogs();
     } on PlatformException catch (e, stack) {
       print("Plugin disableLogs error: ${e.message}");
       return Future.error("disableLogs failed.", stack);
@@ -741,7 +798,7 @@ class FFmpegKitConfig {
   static Future<void> enableStatistics() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigEnableStatistics();
+      return await _platform.ffmpegKitConfigEnableStatistics();
     } on PlatformException catch (e, stack) {
       print("Plugin enableStatistics error: ${e.message}");
       return Future.error("enableStatistics failed.", stack);
@@ -752,7 +809,7 @@ class FFmpegKitConfig {
   static Future<void> disableStatistics() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigDisableStatistics();
+      return await _platform.ffmpegKitConfigDisableStatistics();
     } on PlatformException catch (e, stack) {
       print("Plugin disableStatistics error: ${e.message}");
       return Future.error("disableStatistics failed.", stack);
@@ -763,7 +820,7 @@ class FFmpegKitConfig {
   static Future<String?> getPlatform() async {
     try {
       await init();
-      return _platform.ffmpegKitConfigGetPlatform();
+      return await _platform.ffmpegKitConfigGetPlatform();
     } on PlatformException catch (e, stack) {
       print("Plugin getPlatform error: ${e.message}");
       return Future.error("getPlatform failed.", stack);
@@ -774,7 +831,7 @@ class FFmpegKitConfig {
   static Future<int?> writeToPipe(String inputPath, String pipePath) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigWriteToPipe(inputPath, pipePath);
+      return await _platform.ffmpegKitConfigWriteToPipe(inputPath, pipePath);
     } on PlatformException catch (e, stack) {
       print("Plugin writeToPipe error: ${e.message}");
       return Future.error("writeToPipe failed.", stack);
@@ -787,11 +844,16 @@ class FFmpegKitConfig {
   ///
   /// Note that this method is Android only. It will fail if called on other
   /// platforms.
-  static Future<String?> selectDocumentForRead(
-      [String? type = null, List<String>? extraTypes = null]) async {
+  static Future<String?> selectDocumentForRead([
+    String? type = null,
+    List<String>? extraTypes = null,
+  ]) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigSelectDocumentForRead(type, extraTypes);
+      return await _platform.ffmpegKitConfigSelectDocumentForRead(
+        type,
+        extraTypes,
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin selectDocumentForRead error: ${e.message}");
       return Future.error("selectDocumentForRead failed.", stack);
@@ -804,14 +866,18 @@ class FFmpegKitConfig {
   ///
   /// Note that this method is Android only. It will fail if called on other
   /// platforms.
-  static Future<String?> selectDocumentForWrite(
-      [String? title = null,
-      String? type = null,
-      List<String>? extraTypes = null]) async {
+  static Future<String?> selectDocumentForWrite([
+    String? title = null,
+    String? type = null,
+    List<String>? extraTypes = null,
+  ]) async {
     try {
       await init();
-      return _platform.ffmpegKitConfigSelectDocumentForWrite(
-          title, type, extraTypes);
+      return await _platform.ffmpegKitConfigSelectDocumentForWrite(
+        title,
+        type,
+        extraTypes,
+      );
     } on PlatformException catch (e, stack) {
       print("Plugin selectDocumentForWrite error: ${e.message}");
       return Future.error("selectDocumentForWrite failed.", stack);

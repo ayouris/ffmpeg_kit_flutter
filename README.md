@@ -1,340 +1,290 @@
-# FFmpegKit for Flutter
+# FFmpegKit for Flutter: Audio
 
-### 0. Updates regarding original FFmpegKit
+[![pub package](https://img.shields.io/pub/v/ffmpeg_kit_flutter_new_audio?logo=dart)](https://pub.dev/packages/ffmpeg_kit_flutter_new_audio)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-9.1-green)](https://ffmpeg.org/download.html)
+[![License](https://img.shields.io/badge/license-LGPL--3.0-blue)](LICENSE)
+[![Discord](https://img.shields.io/discord/1387108888452665427?logo=discord&logoColor=white&label=discord)](https://discord.gg/8NVwykjA)
 
-- Fixed Android and MacOS bindings
-- Upgraded FFmpegKitFlutterPlugin.java to work with Flutter 3.29
+Run FFmpeg and FFprobe commands from Dart on iOS, macOS, Windows and Linux.
 
-### 1. Features
+This is a maintained fork of [FFmpegKit](https://github.com/arthenica/ffmpeg-kit/tree/main/flutter/flutter), which is no longer developed upstream, updated for the Android V2 embedding and current Flutter releases. `ffmpeg_kit_flutter_new_audio` is the **Audio** variant: a build focused on audio codecs. See [Choosing a package](#choosing-a-package) for the alternatives.
 
-- Includes both `FFmpeg` and `FFprobe`
-- Supports
-    - `Android`, `iOS` and `macOS`
-    - FFmpeg `v5.1.2`
-    - `arm-v7a`, `arm-v7a-neon`, `arm64-v8a`, `x86` and `x86_64` architectures on Android
-    - `Android API Level 24` or later
-      - `API Level 16` on LTS releases
-    - `armv7`, `armv7s`, `arm64`, `arm64-simulator`, `i386`, `x86_64`, `x86_64-mac-catalyst` and `arm64-mac-catalyst`
-      architectures on iOS
-    - `iOS SDK 12.1` or later
-      - `iOS SDK 10` on LTS releases
-    - `arm64` and `x86_64` architectures on macOS
-    - `macOS SDK 10.15` or later
-      - `macOS SDK 10.12` on LTS releases
-    - Can process Storage Access Framework (SAF) Uris on Android
-    - 25 external libraries
+## Features
 
-      `dav1d`, `fontconfig`, `freetype`, `fribidi`, `gmp`, `gnutls`, `kvazaar`, `lame`, `libass`, `libiconv`, `libilbc`
-      , `libtheora`, `libvorbis`, `libvpx`, `libwebp`, `libxml2`, `opencore-amr`, `opus`, `shine`, `snappy`, `soxr`
-      , `speex`, `twolame`, `vo-amrwbenc`, `zimg`
+- FFmpeg 9.1 and FFprobe, with per-session logs, statistics and completion callbacks.
+- One Dart API for iOS, macOS, Windows (x86_64) and Linux (x86_64).
+- Prebuilt native libraries for every platform, so nothing is compiled during your build.
+- iOS and macOS integrate through Swift Package Manager, with checksum-pinned XCFrameworks, or through CocoaPods, which checks the download against a pinned SHA-256.
 
-    - 4 external libraries with GPL license
+## Installation
 
-      `vid.stab`, `x264`, `x265`, `xvidcore`
-
-- Licensed under `LGPL 3.0` by default, some packages licensed by `GPL v3.0` effectively
-
-### 2. Installation
-
-Add `ffmpeg_kit_flutter` as a dependency in your `pubspec.yaml file`.
+Requires Flutter 3.41 or later.
 
 ```yaml
 dependencies:
-  ffmpeg_kit_flutter: 1.0.0
+  ffmpeg_kit_flutter_new_audio: ^4.0.2
 ```
 
-#### 2.1 Packages
-
-`FFmpeg` includes built-in encoders for some popular formats. However, there are certain external libraries that needs
-to be enabled in order to encode specific formats/codecs. For example, to encode an `mp3` file you need `lame` or
-`shine` library enabled. You have to install a `ffmpeg_kit_flutter` package that has at least one of them inside. To
-encode an `h264` video, you need to install a package with `x264` inside. To encode `vp8` or `vp9` videos, you need
-a `ffmpeg_kit_flutter` package with `libvpx` inside.
-
-`ffmpeg-kit` provides eight packages that include different sets of external libraries. These packages are named
-according to the external libraries included. Refer to the
-[Packages](https://github.com/arthenica/ffmpeg-kit/wiki/Packages) wiki page to see the names of those
-packages and external libraries included in each one of them.
-
-#### 2.2 Installing Packages
-
-Installing `ffmpeg_kit_flutter` enables the `https` package by default. It is possible to install the other packages
-using the following dependency format.
-
-```yaml
-dependencies:
-  ffmpeg_kit_flutter_<package name>: 1.0.0
+```dart
+import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
 ```
 
-Note that hyphens in the package name must be replaced with underscores. Additionally, do not forget to use the package
-name in the import statements if you install a package.
+## Migrating from 8.1
 
-#### 2.3 Installing LTS Releases
+Version 4.0.0-beta.1 moves FFmpegKit from FFmpeg 8.1.3 to FFmpeg 9.1. The Dart API doesn't change, but some commands behave differently.
 
-In order to install the `LTS` variant, append `-LTS` to the version you have for the `ffmpeg_kit_flutter` dependency.
+**HTTPS certificates are checked.** FFmpeg 9 verifies the server's certificate for every `https://` input and output, against the device's trusted certificates. A server with an expired, self-signed or wrong-host certificate now fails to open where 8.1 connected.
+- To skip the check for one input, put `-tls_verify 0` before its `-i`.
+- To trust your own certificate authority, pass `-ca_file /path/to/ca.pem` instead.
+- On Windows, the `min`, `min-gpl`, `audio`, `video` and `converter-gpl` packages use Windows' own TLS (SChannel), which always checks against the Windows certificate store and ignores `-ca_file`.
 
-```yaml
-dependencies:
-  ffmpeg_kit_flutter: 1.0.0
+**Some `ffmpeg` options are gone.** A command that uses one fails with "Unrecognized option":
+
+| Removed | Use instead |
+|---|---|
+| `-vsync` | `-fps_mode` |
+| `-map_channel` | the `pan` or `channelmap` filter |
+| `-psnr` | `-flags +psnr` |
+| `-top` | the `setfield` filter |
+| `-absf`, `-vbsf` | `-bsf:a`, `-bsf:v` |
+| `-filter_script`, `-filter_complex_script` | `-/filter <file>`, `-/filter_complex <file>` |
+| `-qphist`, `-adrift_threshold` | nothing; drop them |
+
+`-copytb` is still accepted, but has no effect. `ffprobe` keeps all its options.
+
+**Formats removed:** CELT audio decoding (Opus is unaffected), CELT in Ogg, and the `asf_o` demuxer.
+
+**Media information:** `MediaInformation` and `StreamInformation`'s getters return the same values. `getAllProperties()` follows FFmpeg 9's `ffprobe`: streams no longer include `refs`, include `closed_captions` and `film_grain` only when frames are analysed (`-analyze_frames`), and leave out an unknown `level`; there are new fields such as `mime_codec_string` and `nb_stream_groups`.
+
+**Speed:** most commands run as fast as before. Two are slower: Vorbis encoding (`libvorbis`), about 3× on Android and 1.2–1.4× on Apple devices, and burning in subtitles with the `subtitles` filter, up to 2× inside apps, because FFmpeg 9 sets up libass and its fonts twice.
+
+**Statistics:** FFmpeg 9 sends its first statistics report once the outputs are set up, so a very short session can get one statistics callback fewer than before.
+
+**Library file names:** each FFmpeg library's major version goes up by one, so on Linux and Windows the files are now `libavcodec.so.63`, `avcodec-63.dll` and so on. That only matters if your app links FFmpeg's libraries directly rather than through FFmpegKit.
+
+## Quick start
+
+```dart
+import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
+
+final session = await FFmpegKit.execute('-i input.mp4 -c:v mpeg4 output.mp4');
+final returnCode = await session.getReturnCode();
+
+if (ReturnCode.isSuccess(returnCode)) {
+  // Success
+} else if (ReturnCode.isCancel(returnCode)) {
+  // Cancelled
+} else {
+  // Failed: inspect await session.getLogs()
+}
 ```
 
-#### 2.4 LTS Releases
+## Choosing a package
 
-`ffmpeg_kit_flutter` is published in two variants: `Main Release` and `LTS Release`. Both releases share the
-same source code but is built with different settings (Architectures, API Level, iOS Min SDK, etc.). Refer to the
-[LTS Releases](https://github.com/arthenica/ffmpeg-kit/wiki/LTS-Releases) wiki page to see how they differ from each
-other.
+The plugin is published as nine packages that share the same Dart API and differ only in the native libraries they bundle. Choose the smallest one that covers the codecs you need. The GPL-licensed codecs (`x264`, `x265`, `xvidcore`, `vid.stab`) are only included in the `-gpl` packages.
 
-#### 2.5 Platform Support
+| Package | Contents |
+|---|---|
+| [`_min`](https://pub.dev/packages/ffmpeg_kit_flutter_new_min) | Smallest build, core FFmpeg only |
+| [`_min_gpl`](https://pub.dev/packages/ffmpeg_kit_flutter_new_min_gpl) | Minimal plus GPL codecs (x264, x265, xvid, vid.stab) |
+| [`_https`](https://pub.dev/packages/ffmpeg_kit_flutter_new_https) | Adds TLS (`gnutls`) for `https://` inputs |
+| [`_https_gpl`](https://pub.dev/packages/ffmpeg_kit_flutter_new_https_gpl) | HTTPS plus GPL codecs |
+| [`_audio`](https://pub.dev/packages/ffmpeg_kit_flutter_new_audio) (this package) | Audio codecs (mp3, opus, vorbis, speex and others) |
+| [`_video`](https://pub.dev/packages/ffmpeg_kit_flutter_new_video) | Video codecs (dav1d, vpx, theora, webp and others) |
+| [`_converter_gpl`](https://pub.dev/packages/ffmpeg_kit_flutter_new_converter_gpl) | Converting between common formats: x264, x265, lame, opus, vorbis, vpx, webp and dav1d (GPL) |
+| [`_full`](https://pub.dev/packages/ffmpeg_kit_flutter_new_full) | Every library except the GPL codecs |
+| [`ffmpeg_kit_flutter_new`](https://pub.dev/packages/ffmpeg_kit_flutter_new) | Every library, including the GPL codecs |
 
-The following table shows Android API level, iOS deployment target and macOS deployment target requirements in
-`ffmpeg_kit_flutter` releases.
+## Enabled libraries
+
+The table lists the system and external libraries enabled in each package's Android, iOS and macOS builds. The Windows bundle is built against MSYS2 and the Linux bundle on Ubuntu 22.04; each lists the libraries it contains in `LICENSES/NOTICE.txt`.
 
 <table>
 <thead>
 <tr>
-<th align="center" colspan="3">Main Release</th>
-<th align="center" colspan="3">LTS Release</th>
-</tr>
-<tr>
-<th align="center">Android<br>API Level</th>
-<th align="center">iOS Minimum<br>Deployment Target</th>
-<th align="center">macOS Minimum<br>Deployment Target</th>
-<th align="center">Android<br>API Level</th>
-<th align="center">iOS Minimum<br>Deployment Target</th>
-<th align="center">macOS Minimum<br>Deployment Target</th>
+<th align="center"></th>
+<th align="center"><sup>min</sup></th>
+<th align="center"><sup>min-gpl</sup></th>
+<th align="center"><sup>https</sup></th>
+<th align="center"><sup>https-gpl</sup></th>
+<th align="center"><sup>audio</sup></th>
+<th align="center"><sup>video</sup></th>
+<th align="center"><sup>converter-gpl</sup></th>
+<th align="center"><sup>full</sup></th>
+<th align="center"><sup>full-gpl</sup></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td align="center">24</td>
-<td align="center">12.1</td>
-<td align="center">10.15</td>
-<td align="center">16</td>
-<td align="center">10</td>
-<td align="center">10.12</td>
+<td align="center"><sup>external libraries</sup></td>
+<td align="center">-</td>
+<td align="center"><sup>vid.stab</sup><br><sup>x264</sup><br><sup>x265</sup><br><sup>xvidcore</sup></td>
+<td align="center"><sup>gmp</sup><br><sup>gnutls</sup></td>
+<td align="center"><sup>gmp</sup><br><sup>gnutls</sup><br><sup>vid.stab</sup><br><sup>x264</sup><br><sup>x265</sup><br><sup>xvidcore</sup></td>
+<td align="center"><sup>lame</sup><br><sup>libilbc</sup><br><sup>libvorbis</sup><br><sup>opencore-amr</sup><br><sup>opus</sup><br><sup>shine</sup><br><sup>soxr</sup><br><sup>speex</sup><br><sup>twolame</sup><br><sup>vo-amrwbenc</sup></td>
+<td align="center"><sup>dav1d</sup><br><sup>fontconfig</sup><br><sup>freetype</sup><br><sup>fribidi</sup><br><sup>kvazaar</sup><br><sup>libass</sup><br><sup>libiconv</sup><br><sup>libtheora</sup><br><sup>libvpx</sup><br><sup>libwebp</sup><br><sup>snappy</sup><br><sup>zimg</sup></td>
+<td align="center"><sup>dav1d</sup><br><sup>lame</sup><br><sup>libiconv</sup><br><sup>libvorbis</sup><br><sup>libvpx</sup><br><sup>libwebp</sup><br><sup>opus</sup><br><sup>x264</sup><br><sup>x265</sup></td>
+<td align="center"><sup>chromaprint</sup><br><sup>dav1d</sup><br><sup>fontconfig</sup><br><sup>freetype</sup><br><sup>fribidi</sup><br><sup>gmp</sup><br><sup>gnutls</sup><br><sup>kvazaar</sup><br><sup>lame</sup><br><sup>libaom</sup><br><sup>libass</sup><br><sup>libiconv</sup><br><sup>libilbc</sup><br><sup>libtheora</sup><br><sup>libvorbis</sup><br><sup>libvpx</sup><br><sup>libwebp</sup><br><sup>libxml2</sup><br><sup>opencore-amr</sup><br><sup>openh264</sup><br><sup>openssl</sup><br><sup>opus</sup><br><sup>shine</sup><br><sup>snappy</sup><br><sup>soxr</sup><br><sup>speex</sup><br><sup>srt</sup><br><sup>tesseract</sup><br><sup>twolame</sup><br><sup>vo-amrwbenc</sup><br><sup>zimg</sup></td>
+<td align="center"><sup>chromaprint</sup><br><sup>dav1d</sup><br><sup>fontconfig</sup><br><sup>freetype</sup><br><sup>fribidi</sup><br><sup>gmp</sup><br><sup>gnutls</sup><br><sup>kvazaar</sup><br><sup>lame</sup><br><sup>libaom</sup><br><sup>libass</sup><br><sup>libiconv</sup><br><sup>libilbc</sup><br><sup>libtheora</sup><br><sup>libvorbis</sup><br><sup>libvpx</sup><br><sup>libwebp</sup><br><sup>libxml2</sup><br><sup>opencore-amr</sup><br><sup>openh264</sup><br><sup>openssl</sup><br><sup>opus</sup><br><sup>rubberband</sup><br><sup>shine</sup><br><sup>snappy</sup><br><sup>soxr</sup><br><sup>speex</sup><br><sup>srt</sup><br><sup>tesseract</sup><br><sup>twolame</sup><br><sup>vid.stab</sup><br><sup>vo-amrwbenc</sup><br><sup>x264</sup><br><sup>x265</sup><br><sup>xvidcore</sup><br><sup>zimg</sup></td>
+</tr>
+<tr>
+<td align="center"><sup>android system libraries</sup></td>
+<td align="center" colspan=9><sup>zlib</sup><br><sup>MediaCodec</sup></td>
+</tr>
+<tr>
+<td align="center"><sup>ios system libraries</sup></td>
+<td align="center" colspan=9><sup>bzip2</sup><br><sup>AudioToolbox</sup><br><sup>AVFoundation</sup><br><sup>iconv</sup><br><sup>zlib</sup></td>
+</tr>
+<tr>
+<td align="center"><sup>ios VideoToolbox</sup></td>
+<td align="center"><sup>VideoToolbox</sup></td>
+<td align="center"><sup>VideoToolbox</sup></td>
+<td align="center">-</td>
+<td align="center">-</td>
+<td align="center">-</td>
+<td align="center">-</td>
+<td align="center"><sup>VideoToolbox</sup></td>
+<td align="center"><sup>VideoToolbox</sup></td>
+<td align="center"><sup>VideoToolbox</sup></td>
+</tr>
+<tr>
+<td align="center"><sup>macos system libraries</sup></td>
+<td align="center" colspan=9><sup>bzip2</sup><br><sup>AudioToolbox</sup><br><sup>AVFoundation</sup><br><sup>Core Image</sup><br><sup>iconv</sup><br><sup>OpenCL</sup><br><sup>OpenGL</sup><br><sup>VideoToolbox</sup><br><sup>zlib</sup></td>
 </tr>
 </tbody>
 </table>
 
-### 3. Using
+## Platform support
 
-1. Execute FFmpeg commands.
+| Platform | Minimum version | Architectures |
+|---|---|---|
+| iOS | 15.0 | `arm64` (device); `arm64`, `x86_64` (simulator), shipped as `.xcframework` |
+| macOS | 11.0 | `arm64`, `x86_64` |
+| Windows | 10 | `x86_64` |
+| Linux | glibc 2.35 (Ubuntu 22.04) | `x86_64` |
 
-    ```dart
-    import 'package:ffmpeg_kit_flutter/ffmpeg_kit.dart';
+### iOS and macOS
 
-    FFmpegKit.execute('-i file1.mp4 -c:v mpeg4 file2.mp4').then((session) async {
-      final returnCode = await session.getReturnCode();
+With Swift Package Manager, Xcode downloads the XCFrameworks and checks them against the checksums pinned in the package.
 
-      if (ReturnCode.isSuccess(returnCode)) {
+With CocoaPods, `pod install` downloads the prebuilt frameworks as a zip from the [`9.1.1-audio` release](https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/9.1.1-audio) the first time it installs the plugin, and checks it against the SHA-256 pinned in the package. A zip with another SHA-256 is refused and nothing is installed. Frameworks that are already installed are not downloaded or checked again.
 
-        // SUCCESS
+If your network cannot reach GitHub, mirror the zip and set `FFMPEG_KIT_IOS_URL` (or `FFMPEG_KIT_MACOS_URL`) to the mirror's address. The SHA-256 check applies to a mirror too. To install a different zip, set `FFMPEG_KIT_IOS_SHA256` (or `FFMPEG_KIT_MACOS_SHA256`) to its SHA-256 as well.
 
-      } else if (ReturnCode.isCancel(returnCode)) {
+With either package manager, the frameworks come with their dSYMs, so Xcode puts them in your app's archives and crash reports symbolicate inside FFmpeg.
 
-        // CANCEL
+### Windows
 
-      } else {
+Prebuilt FFmpeg 9.1 libraries are downloaded into your application's build directory the first time you build, and checked against the SHA-256 pinned in the package. To build against a locally built bundle instead, set `FFMPEGKIT_LOCAL_DIR` (as an environment variable or a CMake cache variable) to the bundle directory before running `flutter run` or `flutter build windows`.
 
-        // ERROR
+The bundle's license notices are installed next to your executable in `licenses/ffmpeg_kit_flutter_new_audio/`. See [License](#license).
 
-      }
-    });
-    ```
+### Linux
 
-2. Each `execute` call creates a new session. Access every detail about your execution from the session created.
+Prebuilt FFmpeg 9.1 libraries are downloaded at build time in the same way as on Windows, and `FFMPEGKIT_LOCAL_DIR` works the same way. In addition to Flutter's standard Linux prerequisites (`clang`, `cmake`, `ninja-build`, `pkg-config`, `libgtk-3-dev`), the plugin requires `libjson-glib-dev`:
 
-    ```dart
-    FFmpegKit.execute('-i file1.mp4 -c:v mpeg4 file2.mp4').then((session) async {
+```bash
+sudo apt-get install libjson-glib-dev   # Debian, Ubuntu
+sudo dnf install json-glib-devel        # Fedora
+```
 
-      // Unique session id created for this execution
-      final sessionId = session.getSessionId();
+The bundle carries the codec libraries FFmpeg uses, such as libvpx and x265, so your app needs nothing installed for FFmpeg beyond what every GTK 3 desktop has: the C runtime, GnuTLS, libxml2, zlib and GTK's font libraries. It needs glibc 2.35 or later, and is tested on Ubuntu 22.04 and 24.04.
 
-      // Command arguments as a single string
-      final command = session.getCommand();
+## Usage
 
-      // Command arguments
-      final commandArguments = session.getArguments();
+<details open>
+<summary><strong>Execute a command and read the result</strong></summary>
 
-      // State of the execution. Shows whether it is still running or completed
-      final state = await session.getState();
+```dart
+import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
 
-      // Return code for completed sessions. Will be undefined if session is still running or FFmpegKit fails to run it
-      final returnCode = await session.getReturnCode();
+FFmpegKit.execute('-i file1.mp4 -c:v mpeg4 file2.mp4').then((session) async {
+  final returnCode = await session.getReturnCode();
+  if (ReturnCode.isSuccess(returnCode)) {
+    // Success
+  } else if (ReturnCode.isCancel(returnCode)) {
+    // Cancelled
+  } else {
+    // Failed
+  }
+});
+```
 
-      final startTime = session.getStartTime();
-      final endTime = await session.getEndTime();
-      final duration = await session.getDuration();
+</details>
 
-      // Console output generated for this execution
-      final output = await session.getOutput();
+<details>
+<summary><strong>Inspect a session</strong></summary>
 
-      // The stack trace if FFmpegKit fails to run a command
-      final failStackTrace = await session.getFailStackTrace();
+```dart
+FFmpegKit.execute('-i file1.mp4 -c:v mpeg4 file2.mp4').then((session) async {
+  final sessionId = session.getSessionId();
+  final command = session.getCommand();
+  final state = await session.getState();
+  final returnCode = await session.getReturnCode();
+  final duration = await session.getDuration();
+  final output = await session.getOutput();
+  final logs = await session.getLogs();
+  final statistics = await (session as FFmpegSession).getStatistics();
+});
+```
 
-      // The list of logs generated for this execution
-      final logs = await session.getLogs();
+</details>
 
-      // The list of statistics generated for this execution (only available on FFmpegSession)
-      final statistics = await (session as FFmpegSession).getStatistics();
+<details>
+<summary><strong>Run asynchronously with callbacks</strong></summary>
 
-    });
-    ```
+```dart
+FFmpegKit.executeAsync('-i file1.mp4 -c:v mpeg4 file2.mp4', (Session session) async {
+  // Called when the session completes
+}, (Log log) {
+  // Called for each log line
+}, (Statistics statistics) {
+  // Called when the session reports statistics
+});
+```
 
-3. Execute `FFmpeg` commands by providing session specific `execute`/`log`/`session` callbacks.
+</details>
 
-    ```dart
-    FFmpegKit.executeAsync('-i file1.mp4 -c:v mpeg4 file2.mp4', (Session session) async {
+<details>
+<summary><strong>Read media information with FFprobe</strong></summary>
 
-      // CALLED WHEN SESSION IS EXECUTED
+```dart
+FFprobeKit.getMediaInformation('<file path or url>').then((session) async {
+  final information = await session.getMediaInformation();
+});
+```
 
-    }, (Log log) {
+</details>
 
-      // CALLED WHEN SESSION PRINTS LOGS
+<details>
+<summary><strong>Cancel sessions</strong></summary>
 
-    }, (Statistics statistics) {
+```dart
+FFmpegKit.cancel();          // Cancel all sessions
+FFmpegKit.cancel(sessionId); // Cancel one session
+```
 
-      // CALLED WHEN SESSION GENERATES STATISTICS
+</details>
 
-    });
-    ```
+<details>
+<summary><strong>Global callbacks and fonts</strong></summary>
 
-4. Execute `FFprobe` commands.
+```dart
+FFmpegKitConfig.enableLogCallback((log) { final message = log.getMessage(); });
+FFmpegKitConfig.enableStatisticsCallback((statistics) { final size = statistics.getSize(); });
+FFmpegKitConfig.setFontDirectoryList(["/system/fonts", "/System/Library/Fonts", "<folder with fonts>"]);
+```
 
-    ```dart
-    FFprobeKit.execute(ffprobeCommand).then((session) async {
+</details>
 
-      // CALLED WHEN SESSION IS EXECUTED
+## License
 
-    });
-    ```
+The plugin is licensed under LGPL 3.0. This package contains no GPL components. If you need `x264`, `x265`, `xvidcore` or `vid.stab`, use the matching `-gpl` package.
 
-5. Get media information for a file/url.
+FFmpeg and the bundled third-party libraries keep their own licenses. On Windows, the prebuilt bundle includes a `LICENSES/` directory with the FFmpeg and FFmpegKit license texts, and a `NOTICE.txt` that lists every bundled DLL with its license, version and a link to its exact source. The plugin installs it into `licenses/ffmpeg_kit_flutter_new_audio/` next to your executable; ship that directory with your application. The other platforms' downloads carry the same kind of `LICENSES/` directory, whose `NOTICE.txt` lists FFmpeg, FFmpegKit and each library compiled into the binaries: at the root of the Android AAR and of the iOS and macOS zips on the GitHub release, and in `ffmpeg-kit/LICENSES/` in the Linux bundle, where `bundled/` also holds the copyright file of each library the bundle carries from Ubuntu. The plugin doesn't copy those into your app.
 
-    ```dart
-    FFprobeKit.getMediaInformation('<file path or url>').then((session) async {
-      final information = await session.getMediaInformation();
+## Support
 
-      if (information == null) {
-
-        // CHECK THE FOLLOWING ATTRIBUTES ON ERROR
-        final state = FFmpegKitConfig.sessionStateToString(await session.getState());
-        final returnCode = await session.getReturnCode();
-        final failStackTrace = await session.getFailStackTrace();
-        final duration = await session.getDuration();
-        final output = await session.getOutput();
-      }
-    });
-    ```
-
-6. Stop ongoing FFmpeg operations.
-
-- Stop all sessions
-  ```dart
-  FFmpegKit.cancel();
-  ```
-- Stop a specific session
-  ```dart
-  FFmpegKit.cancel(sessionId);
-  ```
-
-7. (Android) Convert Storage Access Framework (SAF) Uris into paths that can be read or written by
-   `FFmpegKit` and `FFprobeKit`.
-
-- Reading a file:
-  ```dart
-  FFmpegKitConfig.selectDocumentForRead('*/*').then((uri) {
-    FFmpegKitConfig.getSafParameterForRead(uri!).then((safUrl) {
-      FFmpegKit.executeAsync("-i ${safUrl!} -c:v mpeg4 file2.mp4");
-    });
-  });
-  ```
-
-- Writing to a file:
-  ```dart
-  FFmpegKitConfig.selectDocumentForWrite('video.mp4', 'video/*').then((uri) {
-    FFmpegKitConfig.getSafParameterForWrite(uri!).then((safUrl) {
-      FFmpegKit.executeAsync("-i file1.mp4 -c:v mpeg4 ${safUrl}");
-    });
-  });
-  ```
-
-8. Get previous `FFmpeg`, `FFprobe` and `MediaInformation` sessions from the session history.
-
-    ```dart
-    FFmpegKit.listSessions().then((sessionList) {
-      sessionList.forEach((session) {
-        final sessionId = session.getSessionId();
-      });
-    });
-
-    FFprobeKit.listFFprobeSessions().then((sessionList) {
-      sessionList.forEach((session) {
-        final sessionId = session.getSessionId();
-      });
-    });
-
-    FFprobeKit.listMediaInformationSessions().then((sessionList) {
-      sessionList.forEach((session) {
-        final sessionId = session.getSessionId();
-      });
-    });
-    ```
-
-9. Enable global callbacks.
-
-- Session type specific Complete Callbacks, called when an async session has been completed
-
-  ```dart
-  FFmpegKitConfig.enableFFmpegSessionCompleteCallback((session) {
-    final sessionId = session.getSessionId();
-  });
-
-  FFmpegKitConfig.enableFFprobeSessionCompleteCallback((session) {
-    final sessionId = session.getSessionId();
-  });
-
-  FFmpegKitConfig.enableMediaInformationSessionCompleteCallback((session) {
-    final sessionId = session.getSessionId();
-  });
-  ```
-
-- Log Callback, called when a session generates logs
-
-  ```dart
-  FFmpegKitConfig.enableLogCallback((log) {
-    final message = log.getMessage();
-  });
-  ```
-
-- Statistics Callback, called when a session generates statistics
-
-  ```dart
-  FFmpegKitConfig.enableStatisticsCallback((statistics) {
-    final size = statistics.getSize();
-  });
-  ```
-
-10. Register system fonts and custom font directories.
-
-    ```dart
-    FFmpegKitConfig.setFontDirectoryList(["/system/fonts", "/System/Library/Fonts", "<folder with fonts>"]);
-    ```
-
-### 4. Test Application
-
-You can see how `FFmpegKit` is used inside an application by running `flutter` test applications developed under
-the [FFmpegKit Test](https://github.com/arthenica/ffmpeg-kit-test) project.
-
-### 5. Tips
-
-See [Tips](https://github.com/arthenica/ffmpeg-kit/wiki/Tips) wiki page.
-
-### 6. License
-
-See [License](https://github.com/arthenica/ffmpeg-kit/wiki/License) wiki page.
-
-### 7. Patents
-
-See [Patents](https://github.com/arthenica/ffmpeg-kit/wiki/Patents) wiki page.
+- Questions and discussion: [Discord](https://discord.gg/8NVwykjA)
+- Bug reports and feature requests: [GitHub issues](https://github.com/sk3llo/ffmpeg_kit_flutter/issues)
+- Support development: [Buy Me a Coffee](https://buymeacoffee.com/sk3llo)

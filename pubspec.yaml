@@ -1,12 +1,11 @@
-name: ffmpeg_kit_flutter_new
-description: FFmpeg Kit for Flutter with Full GPL and updated bindings. Supports Android, iOS and macOS platforms.
-repository: https://github.com/sk3llo/ffmpeg_kit_flutter
+name: ffmpeg_kit_flutter_new_audio
+description: FFmpeg Kit Audio for Flutter. Supports iOS, macOS, Windows and Linux.
+repository: https://github.com/sk3llo/ffmpeg_kit_flutter/tree/master/packages/ffmpeg_kit_flutter_new_audio
 homepage: https://github.com/sk3llo/ffmpeg_kit_flutter
-version: 1.1.0
-
+version: 4.0.2
 environment:
-  sdk: ">=3.1.0 <4.0.0"
-  flutter: ">=3.0.0"
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
 
 flutter:
   plugin:
@@ -15,13 +14,18 @@ flutter:
         pluginClass: FFmpegKitFlutterPlugin
       macos:
         pluginClass: FFmpegKitFlutterPlugin
+      windows:
+        pluginClass: FFmpegKitFlutterPlugin
+      linux:
+        pluginClass: FFmpegKitFlutterPlugin
 
 dependencies:
-  ffmpeg_kit_flutter_platform_interface: ^0.2.1
+  ffmpeg_kit_flutter_new_platform_interface: ^1.0.0
+
   flutter:
     sdk: flutter
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  plugin_platform_interface: ^2.1.3
+  plugin_platform_interface: ^2.1.8
